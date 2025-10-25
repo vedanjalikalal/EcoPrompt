@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EcoPrompt - Prompt Optimizer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            text-align: center;
+            padding: 40px;
+            background-color: #fdf8f0; 
+        }
+
+        h1 {
+            color: #2E8B57;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .textarea-container {
+            position: relative;
+            width: 80%;
+            margin: 20px auto;
+            border-radius: 12px;
+            padding: 4px; 
+            overflow: hidden;
+        }
+
+        .textarea-container::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(transparent, rgba(0, 176, 155, 0.7), rgba(150, 201, 61, 0.7), transparent 30%);
+            animation: rotate 4s linear infinite;
+            z-index: -1;
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            box-sizing: border-box;
+            border-radius: 10px;
+            padding: 20px;
+            border: none;
+            background-color: #1a202c; 
+            color: #e2e8f0; 
+            font-size: 16px;
+            outline: none; 
+            resize: none;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 5px rgba(72, 187, 120, 0.8);
+        }
+
+        button:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(72, 187, 120, 1);
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+        
+        .prompt-container {
+            position: relative;
+            padding: 15px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        #compressed-prompt-text {
+            margin-right: 70px; /* Space for the button */
+        }
+
+        #copy-btn {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            padding: 8px 16px;
+            font-size: 14px;
+            width: auto;
+            margin-top: 0;
+        }
+
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px 15px;
+        }
+
+        th {
+            background-color: #e3f9f4;
+            color: #2E8B57;
+        }
+
+        td {
+            background-color: #fff;
+        }
+        .logout-btn {
+            background-color: red;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 80%; margin: 0 auto; margin-bottom: 20px;">
+        <h1>🌱 EcoPrompt: Prompt Optimizer</h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+    <form method="post">
+        <div class="textarea-container">
+            <textarea name="prompt" placeholder="Enter your prompt here..."></textarea>
+        </div>
+        <button type="submit">Optimize Prompt</button>
+    </form>
+
+    {% if compressed %}
+    <div class="result">
+        <h2>Compressed Prompt:</h2>
+        <div class="prompt-container">
+            <p id="compressed-prompt-text">{{ compressed.compressed_prompt }}</p>
+            <button id="copy-btn" type="button">Copy</button>
+        </div>
+
+        <table>
+            <tr><th>Metric</th><th>Before</th><th>After</th><th>Saved</th></tr>
+            <tr><td>Tokens</td><td>{{ compressed.origin_tokens }}</td><td>{{ compressed.compressed_tokens }}</td><td>{{ compressed.origin_tokens - compressed.compressed_tokens }}</td></tr>
+            <tr><td>Electricity (Wh)</td><td>{{ compressed.energy_before }}</td><td>{{ compressed.energy_after }}</td><td>{{ compressed.energy_saved }}</td></tr>
+            <tr><td>Water (L)</td><td>{{ compressed.water_before }}</td><td>{{ compressed.water_after }}</td><td>{{ compressed.water_saved }}</td></tr>
+        </table>
+    </div>
+
+    <script>
+        document.getElementById("copy-btn").addEventListener("click", () => {
+            const textToCopy = document.getElementById("compressed-prompt-text").innerText;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const copyBtn = document.getElementById("copy-btn");
+                copyBtn.textContent = "Copied!";
+                setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
+            }).catch(err => {
+                console.error("Failed to copy text: ", err);
+            });
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
